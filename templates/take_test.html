@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ test.name }} - Mann-Mitra{% endblock %}
+{% block content %}
+<h1>{{ test.name }}</h1>
+<p class="text-muted">Over the last 2 weeks, how often have you been bothered by the following?</p>
+
+<form method="POST" class="mt-16">
+    {% for question in test.questions %}
+    <div class="card">
+        <label>{{ loop.index }}. {{ question }}</label>
+        <select name="q{{ loop.index0 }}" required>
+            <option value="" disabled selected>Select an option</option>
+            {% for value, label in test.options %}
+            <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn">Submit Test</button>
+</form>
+{% endblock %}

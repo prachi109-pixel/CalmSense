@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Mann-Mitra{% endblock %}
+{% block content %}
+<h1>Hi, {{ session.user_name }} 👋</h1>
+<p class="text-muted">Here's a quick look at your mental wellness journey.</p>
+
+{% if latest_risk %}
+<div class="card center mt-16">
+    <h3>Current Risk Level</h3>
+    <span class="severity-tag" style="
+        background: {{ '#DDF0E4' if latest_risk.risk_level == 'Low' else ('#FDF1D6' if latest_risk.risk_level == 'Moderate' else '#FBE1E1') }};
+        color: {{ '#1B6B3C' if latest_risk.risk_level == 'Low' else ('#91631A' if latest_risk.risk_level == 'Moderate' else '#A13B3B') }};
+        font-size: 18px;">
+        {{ latest_risk.risk_level }} Risk
+    </span>
+    <p class="text-muted mt-16">Last assessed: {{ latest_risk.created_at }}</p>
+</div>
+{% else %}
+<div class="card center mt-16">
+    <p class="text-muted">No risk assessment yet.</p>
+    <a href="{{ url_for('risk_assessment') }}" class="btn mt-16">Run Risk Assessment</a>
+</div>
+{% endif %}
+
+<div class="grid-2 mt-16">
+    <div class="card">
+        <h3>Recent Mood Logs</h3>
+        {% if recent_moods %}
+            {% for log in recent_moods %}
+                <p class="mt-16">
+                    <span class="badge badge-{{ log.detected_emotion }}">{{ log.detected_emotion.title() }}</span>
+                    <span class="text-muted"> — {{ log.created_at }}</span><br>
+                    <span class="text-muted">{{ log.text_entry }}</span>
+                </p>
+            {% endfor %}
+        {% else %}
+            <p class="text-muted mt-16">No mood entries yet.</p>
+        {% endif %}
+        <a href="{{ url_for('mood_tracker') }}" class="btn mt-16">Log Mood</a>
+    </div>
+
+    <div class="card">
+        <h3>Recent Diagnosis Tests</h3>
+        {% if recent_tests %}
+            {% for t in recent_tests %}
+                <p class="mt-16">
+                    <strong>{{ t.test_name }}</strong><br>
+                    <span class="text-muted">Score: {{ t.score }} — {{ t.severity }} ({{ t.created_at }})</span>
+                </p>
+            {% endfor %}
+        {% else %}
+            <p class="text-muted mt-16">No tests taken yet.</p>
+        {% endif %}
+        <a href="{{ url_for('tests') }}" class="btn mt-16">Take a Test</a>
+    </div>
+</div>
+
+<div class="card center">
+    <h3>Talk to Dawn, your AI companion 💬</h3>
+    <p class="text-muted mt-16">A safe space to share how you're feeling, anytime.</p>
+    <a href="{{ url_for('chat') }}" class="btn mt-16">Start Chatting</a>
+</div>
+{% endblock %}

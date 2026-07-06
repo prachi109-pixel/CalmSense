@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Diagnosis Tests - Mann-Mitra{% endblock %}
+{% block content %}
+<h1>Diagnosis Tests</h1>
+<p class="text-muted">Standard clinical screening questionnaires. These are self-assessment tools, not a clinical diagnosis.</p>
+
+<div class="mt-16">
+    {% for key, test in tests.items() %}
+    <div class="card test-card">
+        <h3>{{ test.name }}</h3>
+        <p class="text-muted mt-16">{{ test.questions|length }} questions</p>
+        <a href="{{ url_for('take_test', test_key=key) }}" class="btn mt-16">Take Test</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

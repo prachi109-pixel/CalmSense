@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Risk Assessment - Mann-Mitra{% endblock %}
+{% block content %}
+<h1>Predictive Mental Health Risk Assessment</h1>
+<p class="text-muted">
+    Runs a machine learning model (Random Forest) on your sleep, activity, screen time,
+    social interaction, and mood-log sentiment to estimate your current risk level.
+</p>
+
+<form method="POST" class="mt-16">
+    <button type="submit" class="btn">Run New Risk Assessment</button>
+</form>
+
+{% if result %}
+<div class="card mt-16 center">
+    <h3>Latest Result</h3>
+    <span class="severity-tag" style="
+        background: {{ '#DDF0E4' if result.risk_level == 'Low' else ('#FDF1D6' if result.risk_level == 'Moderate' else '#FBE1E1') }};
+        color: {{ '#1B6B3C' if result.risk_level == 'Low' else ('#91631A' if result.risk_level == 'Moderate' else '#A13B3B') }};
+        font-size: 20px;">
+        {{ result.risk_level }} Risk
+    </span>
+    <p class="text-muted mt-16">Model confidence: {{ (result.confidence * 100)|round(0) }}%</p>
+    <p class="text-muted">Breakdown: {{ result.breakdown }}</p>
+    {% if result.risk_level == 'High' %}
+        <p class="mt-16"><a href="{{ url_for('telehealth') }}" class="btn">Book a Telehealth Session</a></p>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="card mt-16">
+    <h3>Assessment History</h3>
+    <table>
+        <tr><th>Date</th><th>Risk Level</th><th>Confidence</th></tr>
+        {% for h in history %}
+        <tr>
+            <td>{{ h.created_at }}</td>
+            <td><span class="badge badge-{{ 'neutral' if h.risk_level == 'Low' else ('stressed' if h.risk_level == 'Moderate' else 'angry') }}">{{ h.risk_level }}</span></td>
+            <td>{{ (h.confidence * 100)|round(0) }}%</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% if not history %}<p class="text-muted mt-16">No assessments yet — run one above.</p>{% endif %}
+</div>
+{% endblock %}

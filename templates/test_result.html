@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Test Result - Mann-Mitra{% endblock %}
+{% block content %}
+<div class="card center">
+    <h2>{{ test.name }} — Result</h2>
+    <p class="mt-16" style="font-size:40px; font-weight:700; color:var(--primary-dark);">{{ score }}</p>
+    <span class="severity-tag" style="background:#E1EEF7; color:#2A5F82;">{{ severity }}</span>
+    <p class="text-muted mt-16">
+        This is a self-assessment result, not a clinical diagnosis. If your score indicates
+        moderate to severe concern, please consider speaking with a mental health professional.
+    </p>
+    <div class="mt-16">
+        <a href="{{ url_for('tests') }}" class="btn btn-outline">Take Another Test</a>
+        <a href="{{ url_for('helplines') }}" class="btn">View Helplines</a>
+    </div>
+</div>
+{% endblock %}

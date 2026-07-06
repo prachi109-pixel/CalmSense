@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Telehealth - Mann-Mitra{% endblock %}
+{% block content %}
+<h1>Telehealth Integration</h1>
+<p class="text-muted">
+    Book a remote session with a counsellor. <em>(Stub — requests are logged here;
+    can be extended to a real telehealth API such as Practo or a Zoom/Google Meet integration.)</em>
+</p>
+
+<div class="card mt-16">
+    <h3>Available Counsellors</h3>
+    {% for c in counsellors %}
+    <div class="helpline-item">
+        <strong>{{ c.name }}</strong> — {{ c.specialization }}<br>
+        <span class="text-muted">Available via: {{ c.mode }}</span>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card mt-16">
+    <h3>Request a Session</h3>
+    <form method="POST">
+        <label>Choose Counsellor</label>
+        <select name="counsellor_name" required>
+            {% for c in counsellors %}
+            <option value="{{ c.name }}">{{ c.name }} — {{ c.specialization }}</option>
+            {% endfor %}
+        </select>
+        <label>Preferred Mode</label>
+        <select name="preferred_mode" required>
+            <option>Video Call</option>
+            <option>Audio Call</option>
+            <option>In-person</option>
+        </select>
+        <label>Preferred Time</label>
+        <input type="text" name="preferred_time" placeholder="e.g. Tomorrow 5 PM" required>
+        <label>Notes (optional)</label>
+        <textarea name="notes" rows="2" placeholder="Anything you'd like the counsellor to know beforehand"></textarea>
+        <button type="submit" class="btn">Request Session</button>
+    </form>
+</div>
+
+<div class="card mt-16">
+    <h3>Your Requests</h3>
+    <table>
+        <tr><th>Date</th><th>Counsellor</th><th>Mode</th><th>Preferred Time</th><th>Status</th></tr>
+        {% for r in requests_list %}
+        <tr>
+            <td>{{ r.created_at }}</td>
+            <td>{{ r.counsellor_name }}</td>
+            <td>{{ r.preferred_mode }}</td>
+            <td>{{ r.preferred_time }}</td>
+            <td>{{ r.status }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% if not requests_list %}<p class="text-muted mt-16">No requests yet.</p>{% endif %}
+</div>
+{% endblock %}

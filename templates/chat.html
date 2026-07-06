@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Chat with Dawn - Mann-Mitra{% endblock %}
+{% block content %}
+<h1>Chat with Dawn 💬</h1>
+<p class="text-muted">Your AI wellness companion — a safe space to talk, anytime.</p>
+
+<div class="card mt-16">
+    <div class="chat-window" id="chatWindow">
+        {% for msg in chat_log %}
+            <div class="chat-bubble chat-{{ msg.role }}">{{ msg.message }}</div>
+        {% endfor %}
+    </div>
+    <form method="POST" class="chat-form">
+        <input type="text" name="message" placeholder="Type how you're feeling..." required autocomplete="off">
+        <button type="submit" class="btn">Send</button>
+    </form>
+</div>
+
+<script>
+    const win = document.getElementById('chatWindow');
+    win.scrollTop = win.scrollHeight;
+</script>
+{% endblock %}

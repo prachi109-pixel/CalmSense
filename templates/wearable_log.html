@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Wearable Data - Mann-Mitra{% endblock %}
+{% block content %}
+<h1>Data Collection & Monitoring</h1>
+<p class="text-muted">
+    Log your daily wearable/lifestyle data. This feeds the Predictive Risk Model.
+    <em>(Stub — self-reported here; can be extended to real Fitbit/Google Fit API integration.)</em>
+</p>
+
+<div class="card mt-16">
+    <form method="POST">
+        <div class="grid-2">
+            <div>
+                <label>Sleep Hours (last night)</label>
+                <input type="number" step="0.1" name="sleep_hours" min="0" max="14" required>
+            </div>
+            <div>
+                <label>Average Heart Rate (bpm)</label>
+                <input type="number" name="heart_rate" min="40" max="180" required>
+            </div>
+            <div>
+                <label>Steps Today</label>
+                <input type="number" name="steps" min="0" required>
+            </div>
+            <div>
+                <label>Screen Time (hours)</label>
+                <input type="number" step="0.1" name="screen_time_hours" min="0" max="18" required>
+            </div>
+        </div>
+        <label>Social Interaction Score (1 = very isolated, 10 = very socially active)</label>
+        <input type="number" name="social_interaction_score" min="1" max="10" required>
+        <button type="submit" class="btn">Log Today's Data</button>
+    </form>
+</div>
+
+<div class="card mt-16">
+    <h3>Recent Entries</h3>
+    <table>
+        <tr><th>Date</th><th>Sleep</th><th>HR</th><th>Steps</th><th>Screen Time</th><th>Social Score</th></tr>
+        {% for log in logs %}
+        <tr>
+            <td>{{ log.created_at }}</td>
+            <td>{{ log.sleep_hours }} hrs</td>
+            <td>{{ log.heart_rate }} bpm</td>
+            <td>{{ log.steps }}</td>
+            <td>{{ log.screen_time_hours }} hrs</td>
+            <td>{{ log.social_interaction_score }}/10</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% if not logs %}<p class="text-muted mt-16">No entries yet.</p>{% endif %}
+</div>
+{% endblock %}

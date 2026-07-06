@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Mann-Mitra{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+{% if session.user_id %}
+<nav class="navbar">
+    <div class="nav-brand">🌿 Mann-Mitra</div>
+    <div class="nav-links">
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('mood_tracker') }}">Mood Tracker</a>
+        <a href="{{ url_for('wearable_log') }}">Wearable Data</a>
+        <a href="{{ url_for('tests') }}">Diagnosis Tests</a>
+        <a href="{{ url_for('risk_assessment') }}">Risk Assessment</a>
+        <a href="{{ url_for('chat') }}">Chat with Dawn</a>
+        <a href="{{ url_for('telehealth') }}">Telehealth</a>
+        <a href="{{ url_for('report') }}">Report</a>
+        <a href="{{ url_for('helplines') }}">Helplines</a>
+        <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+    </div>
+</nav>
+{% endif %}
+
+<main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

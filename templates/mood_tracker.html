@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Mood Tracker - Mann-Mitra{% endblock %}
+{% block content %}
+<h1>Mood Tracker</h1>
+<p class="text-muted">Write how you're feeling — our AI will detect your emotion automatically.</p>
+
+<div class="card mt-16">
+    <form method="POST">
+        <label>How are you feeling right now?</label>
+        <textarea name="text_entry" rows="3" required placeholder="e.g. Aaj bahut kaam tha aur bohot tension ho rahi hai..."></textarea>
+        <button type="submit" class="btn">Detect & Log Mood</button>
+    </form>
+</div>
+
+<div class="card mt-16">
+    <h3>Mood Trend</h3>
+    <canvas id="moodChart" height="100"></canvas>
+</div>
+
+<div class="card mt-16">
+    <h3>Mood History</h3>
+    <table>
+        <tr><th>Date</th><th>Entry</th><th>Emotion</th><th>Confidence</th></tr>
+        {% for log in logs|reverse %}
+        <tr>
+            <td>{{ log.created_at }}</td>
+            <td>{{ log.text_entry }}</td>
+            <td><span class="badge badge-{{ log.detected_emotion }}">{{ log.detected_emotion.title() }}</span></td>
+            <td>{{ (log.confidence * 100) | round(0) }}%</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+const ctx = document.getElementById('moodChart');
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: {{ labels|tojson }},
+        datasets: [{
+            label: 'Mood Score (5=Happy, 1=Low)',
+            data: {{ values|tojson }},
+            borderColor: '#4A7C6F',
+            backgroundColor: 'rgba(74,124,111,0.15)',
+            fill: true,
+            tension: 0.35,
+        }]
+    },
+    options: {
+        scales: { y: { min: 0, max: 6 } },
+        plugins: { legend: { display: true } }
+    }
+});
+</script>
+{% endblock %}

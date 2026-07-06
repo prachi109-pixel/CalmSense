@@ -1,0 +1,120 @@
+"""
+Generates a PDF Mental Health Report combining:
+- Mood log history (emotion detection results)
+- Diagnosis test scores
+- AI-generated personalized advice
+"""
+
+import os
+from datetime import datetime
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.units import inch
+from reportlab.lib import colors
+from reportlab.platypus import (
+    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable
+)
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+
+REPORT_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "reports")
+
+
+def generate_report(user_name, mood_logs, test_results, ai_advice, latest_risk=None, output_path=None):
+    os.makedirs(REPORT_DIR, exist_ok=True)
+    if output_path is None:
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        output_path = os.path.join(REPORT_DIR, f"report_{user_name}_{timestamp}.pdf")
+
+    doc = SimpleDocTemplate(output_path, pagesize=A4,
+                             topMargin=0.7 * inch, bottomMargin=0.7 * inch)
+    styles = getSampleStyleSheet()
+    title_style = ParagraphStyle("TitleStyle", parent=styles["Title"], textColor=colors.HexColor("#2E5266"))
+    heading_style = ParagraphStyle("HeadingStyle", parent=styles["Heading2"], textColor=colors.HexColor("#2E5266"))
+    normal = styles["Normal"]
+
+    elements = []
+    elements.append(Paragraph("Mann-Mitra: Mental Health Report", title_style))
+    elements.append(Paragraph(f"Generated for: {user_name}", normal))
+    elements.append(Paragraph(f"Date: {datetime.now().strftime('%d %B %Y, %I:%M %p')}", normal))
+    elements.append(Spacer(1, 12))
+    elements.append(HRFlowable(width="100%", color=colors.HexColor("#2E5266")))
+    elements.append(Spacer(1, 12))
+
+    # Mood log summary
+    elements.append(Paragraph("Mood Log Summary", heading_style))
+    if mood_logs:
+        table_data = [["Date", "Entry", "Detected Emotion", "Confidence"]]
+        for log in mood_logs[:15]:
+            table_data.append([
+                log["created_at"], (log["text_entry"] or "")[:40], log["detected_emotion"],
+                f"{log['confidence']*100:.0f}%"
+            ])
+        t = Table(table_data, colWidths=[1.2 * inch, 2.3 * inch, 1.3 * inch, 0.9 * inch])
+        t.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2E5266")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTSIZE", (0, 0), (-1, -1), 8),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.whitesmoke, colors.white]),
+        ]))
+        elements.append(t)
+    else:
+        elements.append(Paragraph("No mood logs recorded yet.", normal))
+
+    elements.append(Spacer(1, 16))
+
+    # Diagnosis test results
+    elements.append(Paragraph("Diagnosis Test Results", heading_style))
+    if test_results:
+        table_data = [["Date", "Test", "Score", "Severity"]]
+        for r in test_results:
+            table_data.append([r["created_at"], r["test_name"], str(r["score"]), r["severity"]])
+        t2 = Table(table_data, colWidths=[1.2 * inch, 2.3 * inch, 0.8 * inch, 1.4 * inch])
+        t2.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2E5266")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTSIZE", (0, 0), (-1, -1), 8),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.whitesmoke, colors.white]),
+        ]))
+        elements.append(t2)
+    else:
+        elements.append(Paragraph("No diagnosis tests taken yet.", normal))
+
+    elements.append(Spacer(1, 16))
+
+    # Predictive risk assessment (Stage 3 of pipeline)
+    elements.append(Paragraph("Predictive Mental Health Risk Assessment", heading_style))
+    if latest_risk:
+        risk_hex = {"Low": "#1B6B3C", "Moderate": "#91631A", "High": "#A13B3B"}.get(latest_risk["risk_level"], "#000000")
+        elements.append(Paragraph(
+            f'<font color="{risk_hex}">Risk Level: {latest_risk["risk_level"]} '
+            f'(confidence: {latest_risk["confidence"]*100:.0f}%)</font>',
+            normal
+        ))
+        elements.append(Paragraph(
+            f"Assessed on: {latest_risk['created_at']} — based on an ML model trained on "
+            f"sleep, activity, screen time, social interaction, and mood-log sentiment signals.",
+            normal
+        ))
+    else:
+        elements.append(Paragraph("No risk assessment run yet.", normal))
+
+    elements.append(Spacer(1, 16))
+
+    # AI-generated personalized advice
+    elements.append(Paragraph("Personalized AI Advice", heading_style))
+    elements.append(Paragraph(ai_advice or "No advice generated.", normal))
+    elements.append(Spacer(1, 16))
+
+    # Disclaimer
+    elements.append(HRFlowable(width="100%", color=colors.grey))
+    elements.append(Spacer(1, 8))
+    disclaimer = (
+        "Disclaimer: This report is generated by an AI-assisted self-monitoring "
+        "tool and is not a clinical diagnosis. If you are experiencing distress, "
+        "please consult a licensed mental health professional."
+    )
+    elements.append(Paragraph(disclaimer, ParagraphStyle("Disclaimer", parent=normal, fontSize=8, textColor=colors.grey)))
+
+    doc.build(elements)
+    return output_path
