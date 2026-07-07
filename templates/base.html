@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{% block title %}Mann-Mitra{% endblock %}</title>
+<title>{% block title %}CalmSense{% endblock %}</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -11,7 +11,7 @@
 <body>
 {% if session.user_id %}
 <nav class="navbar">
-    <div class="nav-brand">🌿 Mann-Mitra</div>
+    <div class="nav-brand">🌿 CalmSense</div>
     <div class="nav-links">
         <a href="{{ url_for('dashboard') }}">Dashboard</a>
         <a href="{{ url_for('mood_tracker') }}">Mood Tracker</a>

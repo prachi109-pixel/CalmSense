@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Risk Assessment - Mann-Mitra{% endblock %}
+{% block title %}Risk Assessment - CalmSense{% endblock %}
 {% block content %}
 <h1>Predictive Mental Health Risk Assessment</h1>
 <p class="text-muted">
@@ -15,8 +15,8 @@
 <div class="card mt-16 center">
     <h3>Latest Result</h3>
     <span class="severity-tag" style="
-        background: {{ '#DDF0E4' if result.risk_level == 'Low' else ('#FDF1D6' if result.risk_level == 'Moderate' else '#FBE1E1') }};
-        color: {{ '#1B6B3C' if result.risk_level == 'Low' else ('#91631A' if result.risk_level == 'Moderate' else '#A13B3B') }};
+        background: {{ 'rgba(74,155,127,0.18)' if result.risk_level == 'Low' else ('rgba(242,184,128,0.18)' if result.risk_level == 'Moderate' else 'rgba(229,114,107,0.18)') }};
+        color: {{ '#7FDBB0' if result.risk_level == 'Low' else ('#F5C78E' if result.risk_level == 'Moderate' else '#F29B96') }};
         font-size: 20px;">
         {{ result.risk_level }} Risk
     </span>

@@ -10,7 +10,7 @@ venv/
 env/
 
 # Database (user data - don't commit)
-data/mann_mitra.db
+data/calmsense.db
 
 # Generated PDF reports
 data/reports/

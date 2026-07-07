@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Dashboard - Mann-Mitra{% endblock %}
+{% block title %}Dashboard - CalmSense{% endblock %}
 {% block content %}
 <h1>Hi, {{ session.user_name }} 👋</h1>
 <p class="text-muted">Here's a quick look at your mental wellness journey.</p>
@@ -8,8 +8,8 @@
 <div class="card center mt-16">
     <h3>Current Risk Level</h3>
     <span class="severity-tag" style="
-        background: {{ '#DDF0E4' if latest_risk.risk_level == 'Low' else ('#FDF1D6' if latest_risk.risk_level == 'Moderate' else '#FBE1E1') }};
-        color: {{ '#1B6B3C' if latest_risk.risk_level == 'Low' else ('#91631A' if latest_risk.risk_level == 'Moderate' else '#A13B3B') }};
+        background: {{ 'rgba(74,155,127,0.18)' if latest_risk.risk_level == 'Low' else ('rgba(242,184,128,0.18)' if latest_risk.risk_level == 'Moderate' else 'rgba(229,114,107,0.18)') }};
+        color: {{ '#7FDBB0' if latest_risk.risk_level == 'Low' else ('#F5C78E' if latest_risk.risk_level == 'Moderate' else '#F29B96') }};
         font-size: 18px;">
         {{ latest_risk.risk_level }} Risk
     </span>

@@ -32,7 +32,7 @@ def generate_report(user_name, mood_logs, test_results, ai_advice, latest_risk=N
     normal = styles["Normal"]
 
     elements = []
-    elements.append(Paragraph("Mann-Mitra: Mental Health Report", title_style))
+    elements.append(Paragraph("CalmSense: Mental Health Report", title_style))
     elements.append(Paragraph(f"Generated for: {user_name}", normal))
     elements.append(Paragraph(f"Date: {datetime.now().strftime('%d %B %Y, %I:%M %p')}", normal))
     elements.append(Spacer(1, 12))

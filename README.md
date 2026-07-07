@@ -1,6 +1,12 @@
-# Mann-Mitra — AI Mental Health Companion
+# CalmSense — AI Mental Health Companion
 
 A mental health monitoring web app (Niramaya-style) built with **Python, Flask, scikit-learn (AI/ML), and GenAI (Groq/Llama 3.3)**.
+
+## UI Theme
+The app uses a dark glassmorphism theme with a fixed background image (`static/images/bg-main.jpg`).
+Cards use a semi-transparent blurred background so they stay readable over the image on any screen size
+(the image uses `background-size: cover` so it's cropped to fit, never stretched/distorted).
+To change the background, replace `static/images/bg-main.jpg` with your own image (any resolution works).
 
 ## Pipeline Mapping (5-Stage Architecture)
 This project follows the standard AI-based mental health monitoring pipeline:
