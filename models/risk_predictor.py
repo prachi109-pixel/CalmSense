@@ -73,7 +73,17 @@ _model = None
 def get_model():
     global _model
     if _model is None:
-        _model = load_model()
+        # Self-healing: retrain automatically if the pickle is missing,
+        # corrupted, or incompatible with the locally installed scikit-learn.
+        try:
+            _model = load_model()
+            dummy = pd.DataFrame([[7.0, 75, 6000, 4.0, 5, 0.3, 0.6]], columns=FEATURES)
+            _model.predict_proba(dummy)
+        except Exception:
+            print("risk_model.pkl missing/incompatible — retraining automatically...")
+            if os.path.exists(MODEL_PATH):
+                os.remove(MODEL_PATH)
+            _model = train_and_save_model()
     return _model
 
 

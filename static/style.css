@@ -51,6 +51,27 @@ body.bg-chat {
     background-position: center center;
 }
 
+body.bg-mood {
+    background-image:
+        linear-gradient(180deg, rgba(8, 10, 15, 0.80) 0%, rgba(8, 10, 15, 0.90) 60%, rgba(6, 8, 12, 0.96) 100%),
+        url('images/bg-main.jpg');
+    background-position: center top;
+}
+
+body.bg-risk {
+    background-image:
+        linear-gradient(180deg, rgba(6, 10, 10, 0.82) 0%, rgba(6, 10, 10, 0.90) 60%, rgba(5, 8, 8, 0.96) 100%),
+        url('images/bg-alt2.jpg');
+    background-position: center center;
+}
+
+body.bg-telehealth {
+    background-image:
+        linear-gradient(180deg, rgba(8, 12, 10, 0.80) 0%, rgba(8, 12, 10, 0.90) 60%, rgba(6, 10, 8, 0.96) 100%),
+        url('images/bg-alt5.jpg');
+    background-position: center center;
+}
+
 h1, h2, h3 { font-family: 'Poppins', sans-serif; color: #F2F4F6; }
 
 .navbar {

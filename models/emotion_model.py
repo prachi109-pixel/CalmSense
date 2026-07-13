@@ -81,7 +81,18 @@ _model = None
 def get_model():
     global _model
     if _model is None:
-        _model = load_model()
+        # Self-healing: if the existing pickle is missing, corrupted, or
+        # incompatible with the locally installed scikit-learn version
+        # (common after copying a .pkl trained on a different machine),
+        # retrain fresh automatically instead of crashing the app.
+        try:
+            _model = load_model()
+            _model.predict_proba(["test sentence"])
+        except Exception:
+            print("emotion_model.pkl missing/incompatible — retraining automatically...")
+            if os.path.exists(MODEL_PATH):
+                os.remove(MODEL_PATH)
+            _model = train_and_save_model()
     return _model
 
 
