@@ -11,6 +11,7 @@ from utils.diagnosis_tests import TESTS, score_test
 from utils.genai_chat import get_chat_response, generate_personalized_advice
 from utils.report_generator import generate_report
 from utils.risk_features import build_feature_vector
+from utils.quotes import get_random_quote
 
 COUNSELLORS = [
     {"name": "Dr. Ananya Sharma", "specialization": "Clinical Psychologist", "mode": "Video Call"},
@@ -70,6 +71,7 @@ def signup():
 
         session["user_id"] = user_id
         session["user_name"] = name
+        session["login_quote"] = get_random_quote()
         flash("Account created successfully!", "success")
         return redirect(url_for("dashboard"))
 
@@ -91,6 +93,7 @@ def login():
         if user and check_password_hash(user["password_hash"], password):
             session["user_id"] = user["id"]
             session["user_name"] = user["name"]
+            session["login_quote"] = get_random_quote()
             return redirect(url_for("dashboard"))
         flash("Invalid email or password.", "danger")
 
@@ -126,8 +129,10 @@ def dashboard():
     )
     latest_risk = cur.fetchone()
     conn.close()
+    quote = session.get("login_quote") or get_random_quote()
     return render_template(
-        "dashboard.html", recent_moods=recent_moods, recent_tests=recent_tests, latest_risk=latest_risk
+        "dashboard.html", recent_moods=recent_moods, recent_tests=recent_tests,
+        latest_risk=latest_risk, quote=quote,
     )
 
 

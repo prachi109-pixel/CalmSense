@@ -4,6 +4,12 @@
 <h1>Hi, {{ session.user_name }} 👋</h1>
 <p class="text-muted">Here's a quick look at your mental wellness journey.</p>
 
+<div class="card center mt-16" style="border-left: 4px solid var(--primary);">
+    <p style="font-size: 20px; font-style: italic; color: #F2F4F6; line-height: 1.5;">
+        "{{ quote }}"
+    </p>
+</div>
+
 {% if latest_risk %}
 <div class="card center mt-16">
     <h3>Current Risk Level</h3>
