@@ -1,107 +1,88 @@
-# CalmSense — AI Mental Health Companion
+# CalmSense
 
-A mental health monitoring web app (Niramaya-style) built with **Python, Flask, scikit-learn (AI/ML), and GenAI (Groq/Llama 3.3)**.
+CalmSense is a mental health monitoring web app I built as my project for PBEL GenAI training. The idea is simple - most mental health apps just let you log your mood, but they don't really do anything smart with that data. I wanted to build something that actually uses AI (both regular ML and GenAI) to detect emotions, predict risk, and give people some kind of support instead of just storing numbers in a database.
 
-## UI Theme
-The app uses a dark glassmorphism theme with a fixed background image (`static/images/bg-main.jpg`).
-Cards use a semi-transparent blurred background so they stay readable over the image on any screen size
-(the image uses `background-size: cover` so it's cropped to fit, never stretched/distorted).
-To change the background, replace `static/images/bg-main.jpg` with your own image (any resolution works).
+It's built with Python and Flask, uses scikit-learn for the ML parts, and Groq's API (Llama 3.3) for the GenAI chatbot part.
 
-## Pipeline Mapping (5-Stage Architecture)
-This project follows the standard AI-based mental health monitoring pipeline:
+## Why I built it this way
 
-| Stage | Pipeline Requirement | Implementation |
-|---|---|---|
-| 1. Data Collection & Monitoring | Wearables, surveys, social media | `wearable_log.html` / `/wearable-log` — self-reported stand-in for wearable API (sleep, heart rate, steps, screen time, social score). See "Using Real Datasets" below for DAIC-WOZ/CLPsych. |
-| 2. Sentiment Analysis & Emotion Detection | NLP on text/speech | `models/emotion_model.py` — TF-IDF + Logistic Regression, text only (speech extension noted below) |
-| 3. Predictive Modeling for Risk | ML risk classification | `models/risk_predictor.py` — Random Forest trained on wearable + mood-sentiment features → Low/Moderate/High |
-| 4. Personalized Intervention Recommendations | Tailored resources/support | `utils/genai_chat.py` — GenAI (Groq/Llama 3.3) generates personalized advice + helplines page |
-| 5. Telehealth Integration | Remote monitoring/support | `/telehealth` — counsellor directory + session request stub (extendable to real API) |
+I followed the standard AI-based mental health monitoring pipeline (data collection → emotion detection → risk prediction → personalized recommendations → telehealth), since that's the architecture we were asked to base this kind of project on. Each stage maps to something actually working in the app:
+
+- **Data collection** - since I obviously don't have access to real wearable device APIs or clinical datasets like DAIC-WOZ/CLPsych (those need special access approval from the researchers, I looked into it), I built a manual daily log for sleep/heart rate/steps/screen time as a stand-in. The structure is built so it could plug into a real Fitbit/Google Fit API later.
+- **Emotion detection** - this is the actual ML part. TF-IDF + Logistic Regression trained on a small labeled dataset I made, plus a keyword lexicon so it still works okay on short Hinglish text.
+- **Risk prediction** - a separate Random Forest model that takes the wearable data + mood sentiment and predicts Low/Moderate/High risk. Kept this separate from emotion detection on purpose since one's NLP and the other is just tabular classification.
+- **Personalized advice / chatbot** - this is the GenAI part, using Groq's Llama 3.3 model. The chatbot ("Dawn") talks to the user and also generates a short personalized advice paragraph for the PDF report.
+- **Telehealth** - just a booking stub for now (fake counsellor list + request form saved to DB). Didn't have time/access to hook up a real telehealth API.
 
 ## Features
-- 🔐 User authentication (signup/login)
-- 📊 **Data Collection** — daily wearable/survey logging (sleep, heart rate, steps, screen time, social interaction)
-- 🧠 **Emotion Detection** — TF-IDF + Logistic Regression ML model (with keyword-lexicon boost for Hinglish text)
-- 📋 **Diagnosis Tests** — PHQ-9 (depression), GAD-7 (anxiety), PSS-10 (stress) with rule-based scoring
-- ⚠️ **Predictive Risk Model** — Random Forest classifier predicts Low/Moderate/High mental health risk from behavioral + sentiment signals
-- 💬 **GenAI Chat Assistant ("Dawn")** — powered by Groq API (Llama 3.3 70B), includes crisis-keyword safety layer
-- 📈 **Mood Tracker** — logs entries with detected emotion, shows trend chart (Chart.js)
-- 🩺 **Telehealth Stub** — counsellor directory + session booking requests
-- 📄 **AI-Generated PDF Mental Health Report** — combines mood history + test scores + risk assessment + GenAI advice (ReportLab)
-- ☎️ India mental health helpline directory
 
-## Tech Stack
-| Layer | Tech |
-|---|---|
-| Backend | Flask |
-| ML | scikit-learn (TF-IDF + Logistic Regression) |
-| GenAI | Groq API (Llama 3.3 70B) |
-| Database | SQLite |
-| PDF Report | ReportLab |
-| Frontend | HTML, CSS, Chart.js |
+- Signup/login
+- Mood tracker - type how you're feeling, ML detects the emotion
+- Wearable/survey data logging (manual, see note above)
+- PHQ-9, GAD-7, PSS-10 - standard clinical screening tests, scored using their actual clinical bands (not ML, these have fixed scoring rules)
+- Risk assessment page - runs the Random Forest model on your recent data
+- Chat with Dawn - GenAI chatbot, has a basic safety check that shows helpline numbers if it detects crisis-related keywords instead of a normal AI reply
+- PDF report generator - pulls together your mood history, test scores, risk level, and AI-generated advice into one PDF
+- Helplines page
 
-## Setup
+## Tech stack
 
-```bash
-cd mann_mitra
+Flask for the backend, SQLite for the database, scikit-learn for both ML models, Groq API for the GenAI chat, ReportLab for generating the PDF reports, and Chart.js for the mood graph on the frontend.
+
+## Running it
+
+```
 pip install -r requirements.txt
 ```
 
-1. Copy `.env.example` to `.env` and add your **Groq API key** (free at https://console.groq.com):
-   ```
-   GROQ_API_KEY=your_key_here
-   FLASK_SECRET_KEY=any_random_string
-   ```
+You'll need a free Groq API key (get one at console.groq.com). Copy `.env.example` to `.env` and put your key in:
 
-2. (Optional) Retrain the emotion model — a pretrained one is already included:
-   ```bash
-   python models/emotion_model.py
-   ```
-
-3. Run the app:
-   ```bash
-   python app.py
-   ```
-
-4. Open **http://127.0.0.1:5000** in your browser.
-
-## Project Structure
 ```
-mann_mitra/
-├── app.py                     # Main Flask app + all routes
-├── database.py                 # SQLite schema + helpers
-├── models/
-│   └── emotion_model.py        # ML: TF-IDF + Logistic Regression emotion classifier
-├── utils/
-│   ├── diagnosis_tests.py      # PHQ-9, GAD-7, PSS-10 questions + scoring
-│   ├── genai_chat.py           # Groq API chat + crisis detection + AI advice
-│   └── report_generator.py     # PDF report generation (ReportLab)
-├── data/
-│   ├── emotion_dataset.csv     # Training data for emotion model
-│   └── emotion_model.pkl       # Trained model (auto-generated)
-├── templates/                  # All HTML pages (Jinja2)
-└── static/style.css            # App styling
+GROQ_API_KEY=your_key_here
+FLASK_SECRET_KEY=whatever_random_string
 ```
 
-## Using Real Datasets (DAIC-WOZ / CLPsych)
-The problem statement references **DAIC-WOZ** and **CLPsych** — both are real, well-known mental health research datasets, but both require a formal access request (they are not publicly downloadable):
+Then just run:
 
-- **DAIC-WOZ**: clinical interview transcripts + audio/video, with PHQ-8 depression scores. Access requires signing a data use agreement via USC ICT: https://dcapswoz.ict.usc.edu/
-- **CLPsych**: shared-task datasets (social media posts annotated for risk), access requires agreeing to the CLPsych shared task terms: https://clpsych.org/
+```
+python app.py
+```
 
-Since these require credentialed access, `data/wearable_behavior_dataset.csv` is a **synthetic, clearly-labeled illustrative dataset** built to mirror the *kind* of behavioral features these datasets provide (activity, sleep, and text-derived sentiment linked to a depression/risk label). To plug in the real dataset once you have access:
-1. Extract features (e.g., PHQ-8 score bands, transcript sentiment) into the same column structure as `wearable_behavior_dataset.csv`.
-2. Re-run `python models/risk_predictor.py` to retrain on the real data.
-3. Mention in your report that the current submission uses a synthetic proxy dataset due to DAIC-WOZ/CLPsych's restricted access, with the pipeline designed to be a drop-in replacement once access is granted — this is a completely normal and expected caveat to state in an academic project.
+and open http://127.0.0.1:5000
 
-## Notes for Project Report / Viva
-- **Two separate ML models**: (1) `emotion_model.py` — TF-IDF + Logistic Regression for text emotion classification (Stage 2), and (2) `risk_predictor.py` — Random Forest for behavioral risk classification (Stage 3). Keeping them separate is intentional and worth explaining in viva: one does NLP on free text, the other does tabular classification on wearable/behavioral features.
-- **GenAI component**: Uses Groq's hosted Llama 3.3 70B model via API for the conversational assistant and for generating personalized advice paragraphs in the PDF report — this is the "Gen AI" part distinct from the classical ML classifiers.
-- **Safety**: The chat module includes keyword-based crisis detection that overrides the LLM and shows helpline numbers instead of a normal AI reply — important to mention in viva as a responsible-AI design choice.
-- Diagnosis tests (PHQ-9/GAD-7/PSS-10) are **rule-based scoring**, not ML — these are standardized clinical screening tools, so scoring must follow fixed clinical bands rather than a trained model.
-- **Telehealth integration** is a functional stub (booking requests are stored and displayed) — for a production system this would call a real telehealth API (Practo, Zoom SDK, etc.), which is out of scope for an academic demo but worth mentioning as "future work" in your report.
-- You can expand `data/emotion_dataset.csv` and `data/wearable_behavior_dataset.csv` with more samples to improve both models' accuracy — both are intentionally small demo datasets, easily extendable.
+Note - if you get an error about `LogisticRegression` or `multi_class` attribute when running on a different machine, don't worry, the app detects that automatically now and retrains the model fresh on your own scikit-learn version. Happened to me too when I moved from one laptop to another.
+
+## Folder structure
+
+```
+app.py                  -> all the Flask routes
+database.py              -> SQLite tables
+models/
+  emotion_model.py       -> TF-IDF + Logistic Regression (emotion detection)
+  risk_predictor.py      -> Random Forest (risk prediction)
+utils/
+  diagnosis_tests.py     -> PHQ-9/GAD-7/PSS-10 questions + scoring
+  genai_chat.py          -> Groq API calls + crisis keyword check
+  report_generator.py    -> builds the PDF report
+  risk_features.py       -> turns mood logs + wearable data into model input
+data/                    -> datasets + trained model files
+templates/                -> HTML pages
+static/                  -> CSS + background images
+```
+
+## About the datasets
+
+The problem statement mentioned DAIC-WOZ and CLPsych, which are real datasets used in mental health research, but both need you to formally request access (DAIC-WOZ through USC ICT, CLPsych through their shared task terms) - they're not something you can just download. Since I didn't have that access in the timeframe I had, I made a synthetic dataset (`wearable_behavior_dataset.csv`) with the same kind of structure (sleep/activity/sentiment features mapped to a risk label) so the model training pipeline still works end to end. If someone gets real access later, they can swap in the real features and retrain using the same script - I built it so that would be a drop-in replacement, not a rewrite.
+
+I'm mentioning this upfront rather than hiding it because I think it's a reasonable thing to flag in an academic project when the "ideal" dataset is access-restricted.
+
+## A few things worth knowing for the demo/viva
+
+- There are two separate ML models on purpose (emotion detection = NLP on free text, risk model = tabular ML on numeric features). They're not the same model doing two things.
+- The GenAI part (Groq/Llama 3.3) is what makes this different from a plain ML project - it's used for the actual conversation and for writing the personalized advice text, not just for show.
+- PHQ-9/GAD-7/PSS-10 scoring is rule-based, following the actual clinical scoring bands for those tests - I didn't train a model for this since these are standardized instruments and doing that would honestly be wrong to do with ML.
+- The crisis-keyword check in the chatbot was something I added after thinking about what happens if someone actually types something concerning - felt important not to skip.
 
 ## Disclaimer
-This is an academic project. It is **not a substitute for professional mental health diagnosis or treatment**.
+
+This is a student project, not a real diagnostic tool. Nothing in here should be used as a substitute for actually talking to a mental health professional.
