@@ -62,15 +62,31 @@ def load_model():
     return joblib.load(MODEL_PATH)
 
 
+# Words that flip or cancel a nearby keyword's meaning (negation handling)
+NEGATION_WORDS = {"not", "no", "nahi", "nahin", "na", "kam", "khatam", "khatm", "less",
+                   "without", "door", "gayab", "ghata", "reduced", "gone"}
+
+
 def lexicon_boost(text, probs, classes):
-    """Nudge predictions using keyword matches — helps on short/Hinglish text."""
-    text_lower = text.lower()
+    """Nudge predictions using keyword matches — helps on short/Hinglish text.
+    Skips the boost if a negation word (not/nahi/kam/khatam/etc.) appears just
+    before the keyword, so phrases like 'tension kam hui' (tension reduced)
+    don't get boosted toward 'anxious'."""
+    words = text.lower().replace(",", " ").replace(".", " ").split()
     scores = dict(zip(classes, probs))
+
     for emotion, keywords in LEXICON.items():
-        if emotion in scores:
-            for kw in keywords:
-                if kw in text_lower:
+        if emotion not in scores:
+            continue
+        for kw in keywords:
+            for i, word in enumerate(words):
+                if kw in word:
+                    window = words[max(0, i - 3):i]
+                    if any(neg in window for neg in NEGATION_WORDS):
+                        continue  # negated — skip this match
                     scores[emotion] += 0.15
+                    break  # only count first clean match per keyword
+
     total = sum(scores.values())
     return {k: v / total for k, v in scores.items()}
 
